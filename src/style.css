@@ -15,7 +15,7 @@ body {
 #app {
   display: grid;
   height: 100%;
-  grid-template-columns: 1fr;
+  grid-template-columns: 132px 1fr;
   grid-template-rows: 1fr;
 }
 
@@ -28,4 +28,39 @@ body {
 
 #viewport canvas {
   display: block;
+}
+
+#tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-right: 1px solid #c9ced6;
+}
+
+button {
+  padding: 7px 10px;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+  border: 1px solid #b6bcc6;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #eef1f4;
+}
+
+button:disabled {
+  color: #9aa1ab;
+  cursor: default;
+  background: #f3f4f6;
+}
+
+button.active {
+  color: #ffffff;
+  background: #2f6fde;
+  border-color: #2459b8;
 }
