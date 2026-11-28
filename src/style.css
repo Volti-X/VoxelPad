@@ -15,8 +15,8 @@ body {
 #app {
   display: grid;
   height: 100%;
-  grid-template-columns: 132px 1fr;
-  grid-template-rows: 1fr;
+  grid-template-columns: 132px 1fr 176px;
+  grid-template-rows: 1fr auto;
 }
 
 #viewport {
@@ -63,4 +63,59 @@ button.active {
   color: #ffffff;
   background: #2f6fde;
   border-color: #2459b8;
+}
+
+#palette {
+  padding: 10px;
+  background: #f8f9fa;
+  border-left: 1px solid #c9ced6;
+}
+
+#palette h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.swatch {
+  height: 32px;
+  padding: 0;
+  border: 1px solid #7a828e;
+  border-radius: 4px;
+}
+
+.swatch.active {
+  outline: 3px solid #2f6fde;
+  outline-offset: 1px;
+}
+
+.custom-color {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.current-color {
+  margin-top: 8px;
+  color: #57606a;
+}
+
+#status {
+  display: flex;
+  gap: 24px;
+  grid-column: 1 / -1;
+  padding: 5px 12px;
+  color: #3b424b;
+  background: #f8f9fa;
+  border-top: 1px solid #c9ced6;
+}
+
+#status .message {
+  margin-left: auto;
 }

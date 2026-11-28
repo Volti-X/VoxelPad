@@ -1,6 +1,8 @@
 export const TOOLS = {
   add: { id: 'add', title: 'Добавить' },
   remove: { id: 'remove', title: 'Удалить' },
+  paint: { id: 'paint', title: 'Покрасить' },
+  pipette: { id: 'pipette', title: 'Пипетка' },
 };
 
 export function computeChanges(toolId, pick, model, color) {
@@ -22,7 +24,20 @@ export function computeChanges(toolId, pick, model, color) {
     return [{ x, y, z, before: model.get(x, y, z), after: null }];
   }
 
+  if (toolId === 'paint') {
+    if (!pick.voxel) return [];
+    const [x, y, z] = pick.voxel;
+    const before = model.get(x, y, z);
+    if (before === color) return [];
+    return [{ x, y, z, before, after: color }];
+  }
+
   return [];
+}
+
+export function pickColor(pick, model) {
+  if (!pick || !pick.voxel) return null;
+  return model.get(...pick.voxel);
 }
 
 export function applyChanges(model, changes, direction = 'after') {
