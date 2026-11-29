@@ -1,5 +1,7 @@
+import { History } from './logic/History.js';
 import { VoxelModel } from './logic/VoxelModel.js';
-import { TOOLS, applyChanges, computeChanges, pickColor } from './logic/tools.js';
+import { TOOLS, computeChanges, pickColor } from './logic/tools.js';
+import { ActionBar } from './ui/ActionBar.js';
 import { Palette } from './ui/Palette.js';
 import { SceneView } from './ui/SceneView.js';
 import { StatusBar } from './ui/StatusBar.js';
@@ -14,10 +16,15 @@ const state = {
 };
 
 const model = new VoxelModel(GRID_SIZE);
+const history = new History(model);
 const view = new SceneView(document.getElementById('viewport'), GRID_SIZE);
 const toolbar = new Toolbar(document.getElementById('tools'), selectTool);
 const palette = new Palette(document.getElementById('palette'), selectColor);
 const status = new StatusBar(document.getElementById('status'));
+const actions = new ActionBar(document.getElementById('actions'), [
+  { id: 'undo', title: 'Отменить', hint: 'Ctrl+Z', run: undo },
+  { id: 'redo', title: 'Повторить', hint: 'Ctrl+Y', run: redo },
+]);
 
 model.onChange(refresh);
 refresh();
@@ -28,6 +35,16 @@ status.setCell(null);
 function refresh() {
   view.rebuild(model);
   status.setCount(model.count);
+  actions.setEnabled('undo', history.canUndo);
+  actions.setEnabled('redo', history.canRedo);
+}
+
+function undo() {
+  if (history.undo()) refresh();
+}
+
+function redo() {
+  if (history.redo()) refresh();
 }
 
 function selectTool(toolId) {
@@ -78,7 +95,19 @@ canvas.addEventListener('pointerup', (event) => {
     if (color) selectColor(color);
     return;
   }
-  applyChanges(model, computeChanges(state.tool, pick, model, state.color));
+  if (history.execute(computeChanges(state.tool, pick, model, state.color))) refresh();
 });
 
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+
+window.addEventListener('keydown', (event) => {
+  if (!(event.ctrlKey || event.metaKey)) return;
+  const key = event.key.toLowerCase();
+  if (key === 'z' && !event.shiftKey) {
+    event.preventDefault();
+    undo();
+  } else if (key === 'y' || (key === 'z' && event.shiftKey)) {
+    event.preventDefault();
+    redo();
+  }
+});

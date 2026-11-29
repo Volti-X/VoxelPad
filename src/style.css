@@ -16,7 +16,7 @@ body {
   display: grid;
   height: 100%;
   grid-template-columns: 132px 1fr 176px;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto 1fr auto;
 }
 
 #viewport {
@@ -118,4 +118,19 @@ button.active {
 
 #status .message {
   margin-left: auto;
+}
+
+#actions {
+  display: flex;
+  gap: 6px;
+  grid-column: 1 / -1;
+  padding: 8px 10px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #c9ced6;
+}
+
+#actions .separator {
+  width: 1px;
+  margin: 0 4px;
+  background: #c9ced6;
 }
