@@ -1,5 +1,7 @@
+import { downloadFile, loadLocal, openFile, saveLocal } from './data/storage.js';
 import { History } from './logic/History.js';
 import { VoxelModel } from './logic/VoxelModel.js';
+import { deserialize, loadInto, serialize } from './logic/serializer.js';
 import { TOOLS, computeChanges, pickColor } from './logic/tools.js';
 import { ActionBar } from './ui/ActionBar.js';
 import { Palette } from './ui/Palette.js';
@@ -22,11 +24,16 @@ const toolbar = new Toolbar(document.getElementById('tools'), selectTool);
 const palette = new Palette(document.getElementById('palette'), selectColor);
 const status = new StatusBar(document.getElementById('status'));
 const actions = new ActionBar(document.getElementById('actions'), [
+  { id: 'new', title: 'Новый', run: newProject },
+  { id: 'open', title: 'Открыть', run: openProject },
+  { id: 'save', title: 'Сохранить', hint: 'Ctrl+S', run: saveProject },
   { id: 'undo', title: 'Отменить', hint: 'Ctrl+Z', run: undo },
   { id: 'redo', title: 'Повторить', hint: 'Ctrl+Y', run: redo },
 ]);
 
+restoreAutosave();
 model.onChange(refresh);
+model.onChange(() => saveLocal(serialize(model)));
 refresh();
 selectTool(state.tool);
 selectColor(state.color);
@@ -45,6 +52,42 @@ function undo() {
 
 function redo() {
   if (history.redo()) refresh();
+}
+
+function newProject() {
+  if (model.count > 0 && !window.confirm('Очистить рабочую область? Несохранённая модель будет потеряна.')) return;
+  model.clear();
+  history.reset();
+  refresh();
+  status.setMessage('Создан новый проект');
+}
+
+function saveProject() {
+  downloadFile('model.voxelpad.json', serialize(model));
+  status.setMessage('Проект сохранён в файл model.voxelpad.json');
+}
+
+async function openProject() {
+  const text = await openFile('.json');
+  if (text === null) return;
+  try {
+    loadInto(model, deserialize(text, GRID_SIZE));
+    history.reset();
+    refresh();
+    status.setMessage(`Проект открыт, вокселей: ${model.count}`);
+  } catch (error) {
+    status.setMessage(`Не удалось открыть проект: ${error.message}`);
+  }
+}
+
+function restoreAutosave() {
+  const text = loadLocal();
+  if (!text) return;
+  try {
+    loadInto(model, deserialize(text, GRID_SIZE));
+    status.setMessage('Восстановлена модель из автосохранения');
+  } catch {
+  }
 }
 
 function selectTool(toolId) {
@@ -103,7 +146,10 @@ canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 window.addEventListener('keydown', (event) => {
   if (!(event.ctrlKey || event.metaKey)) return;
   const key = event.key.toLowerCase();
-  if (key === 'z' && !event.shiftKey) {
+  if (key === 's') {
+    event.preventDefault();
+    saveProject();
+  } else if (key === 'z' && !event.shiftKey) {
     event.preventDefault();
     undo();
   } else if (key === 'y' || (key === 'z' && event.shiftKey)) {
