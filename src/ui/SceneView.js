@@ -27,8 +27,8 @@ export class SceneView {
     sun.position.set(0.6, 1, 0.4);
     this.scene.add(sun);
 
-    const grid = new THREE.GridHelper(size, size, 0x5c677d, 0xaab2c0);
-    this.scene.add(grid);
+    this.grid = new THREE.GridHelper(size, size, 0x5c677d, 0xaab2c0);
+    this.scene.add(this.grid);
 
     this.ground = new THREE.Mesh(
       new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2),
@@ -127,6 +127,17 @@ export class SceneView {
   showCursor(cell) {
     this.cursor.visible = Boolean(cell);
     if (cell) this.cursor.position.copy(this.toWorld(...cell));
+  }
+
+  capture() {
+    const cursorVisible = this.cursor.visible;
+    this.grid.visible = false;
+    this.cursor.visible = false;
+    this.renderer.render(this.scene, this.camera);
+    const result = new Promise((resolve) => this.renderer.domElement.toBlob(resolve, 'image/png'));
+    this.grid.visible = true;
+    this.cursor.visible = cursorVisible;
+    return result;
   }
 
   resize() {

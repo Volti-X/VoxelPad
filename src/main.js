@@ -1,6 +1,7 @@
 import { downloadFile, loadLocal, openFile, saveLocal } from './data/storage.js';
 import { History } from './logic/History.js';
 import { VoxelModel } from './logic/VoxelModel.js';
+import { exportObj } from './logic/objExporter.js';
 import { deserialize, loadInto, serialize } from './logic/serializer.js';
 import { TOOLS, computeChanges, pickColor } from './logic/tools.js';
 import { ActionBar } from './ui/ActionBar.js';
@@ -27,6 +28,8 @@ const actions = new ActionBar(document.getElementById('actions'), [
   { id: 'new', title: 'Новый', run: newProject },
   { id: 'open', title: 'Открыть', run: openProject },
   { id: 'save', title: 'Сохранить', hint: 'Ctrl+S', run: saveProject },
+  { id: 'export-obj', title: 'Экспорт OBJ', hint: 'Модель для трёхмерных редакторов и игровых движков', run: exportModel },
+  { id: 'export-png', title: 'Экспорт PNG', hint: 'Изображение текущего вида', run: exportImage },
   { id: 'undo', title: 'Отменить', hint: 'Ctrl+Z', run: undo },
   { id: 'redo', title: 'Повторить', hint: 'Ctrl+Y', run: redo },
 ]);
@@ -42,6 +45,7 @@ status.setCell(null);
 function refresh() {
   view.rebuild(model);
   status.setCount(model.count);
+  actions.setEnabled('export-obj', model.count > 0);
   actions.setEnabled('undo', history.canUndo);
   actions.setEnabled('redo', history.canRedo);
 }
@@ -65,6 +69,18 @@ function newProject() {
 function saveProject() {
   downloadFile('model.voxelpad.json', serialize(model));
   status.setMessage('Проект сохранён в файл model.voxelpad.json');
+}
+
+function exportModel() {
+  const { obj, mtl, faceCount } = exportObj(model, 'model.mtl');
+  downloadFile('model.obj', obj, 'text/plain');
+  downloadFile('model.mtl', mtl, 'text/plain');
+  status.setMessage(`Экспортировано граней: ${faceCount} (файлы model.obj и model.mtl)`);
+}
+
+async function exportImage() {
+  downloadFile('model.png', await view.capture());
+  status.setMessage('Изображение сохранено в файл model.png');
 }
 
 async function openProject() {
