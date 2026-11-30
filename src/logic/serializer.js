@@ -1,7 +1,7 @@
 export const FORMAT_NAME = 'voxelpad';
 export const FORMAT_VERSION = 1;
 
-const COLOR_PATTERN = /^#[0-9a-f]{6}$/;
+const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 
 export function serialize(model) {
   const voxels = [];
@@ -46,11 +46,13 @@ export function deserialize(text, size) {
     const key = voxel.slice(0, 3).join(',');
     if (seen.has(key)) throw new Error(`Воксель № ${index + 1} повторяет уже записанную ячейку`);
     seen.add(key);
-    return voxel;
+    return [voxel[0], voxel[1], voxel[2], voxel[3].toLowerCase()];
   });
 }
 
 export function loadInto(model, voxels) {
-  model.clear();
-  for (const [x, y, z, color] of voxels) model.set(x, y, z, color);
+  model.batch(() => {
+    model.clear();
+    for (const [x, y, z, color] of voxels) model.set(x, y, z, color);
+  });
 }

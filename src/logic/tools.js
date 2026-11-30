@@ -41,7 +41,9 @@ export function pickColor(pick, model) {
 }
 
 export function applyChanges(model, changes, direction = 'after') {
-  for (const change of changes) {
-    model.set(change.x, change.y, change.z, change[direction]);
-  }
+  model.batch(() => {
+    for (const change of changes) {
+      model.set(change.x, change.y, change.z, change[direction]);
+    }
+  });
 }

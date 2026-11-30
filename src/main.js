@@ -35,7 +35,6 @@ const actions = new ActionBar(document.getElementById('actions'), [
 ]);
 
 restoreAutosave();
-model.onChange(refresh);
 model.onChange(() => saveLocal(serialize(model)));
 refresh();
 selectTool(state.tool);

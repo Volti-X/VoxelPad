@@ -6,6 +6,8 @@ export class VoxelModel {
     this.size = size;
     this.voxels = new Map();
     this.listeners = new Set();
+    this.batchDepth = 0;
+    this.changedInBatch = false;
   }
 
   static key(x, y, z) {
@@ -61,7 +63,24 @@ export class VoxelModel {
     return () => this.listeners.delete(listener);
   }
 
+  batch(fn) {
+    this.batchDepth += 1;
+    try {
+      fn();
+    } finally {
+      this.batchDepth -= 1;
+      if (this.batchDepth === 0 && this.changedInBatch) {
+        this.changedInBatch = false;
+        this.emit();
+      }
+    }
+  }
+
   emit() {
+    if (this.batchDepth > 0) {
+      this.changedInBatch = true;
+      return;
+    }
     for (const listener of this.listeners) listener(this);
   }
 }
