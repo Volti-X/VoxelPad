@@ -15,7 +15,7 @@ body {
 #app {
   display: grid;
   height: 100%;
-  grid-template-columns: 132px 1fr 176px;
+  grid-template-columns: 150px 1fr 176px;
   grid-template-rows: auto 1fr auto;
 }
 
@@ -133,4 +133,33 @@ button.active {
   width: 1px;
   margin: 0 4px;
   background: #c9ced6;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+kbd {
+  padding: 0 5px;
+  font: inherit;
+  font-size: 12px;
+  color: #57606a;
+  background: #eef1f4;
+  border: 1px solid #c9ced6;
+  border-radius: 4px;
+}
+
+button.active kbd {
+  color: #ffffff;
+  background: transparent;
+  border-color: #9dbcf5;
+}
+
+.hint {
+  margin-top: auto;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #57606a;
 }

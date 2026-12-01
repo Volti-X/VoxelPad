@@ -1,10 +1,13 @@
 {
   "name": "voxelpad",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "description": "Воксельный графический редактор, работающий в браузере",
   "license": "MIT",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

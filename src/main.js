@@ -32,6 +32,7 @@ const actions = new ActionBar(document.getElementById('actions'), [
   { id: 'export-png', title: 'Экспорт PNG', hint: 'Изображение текущего вида', run: exportImage },
   { id: 'undo', title: 'Отменить', hint: 'Ctrl+Z', run: undo },
   { id: 'redo', title: 'Повторить', hint: 'Ctrl+Y', run: redo },
+  { id: 'camera', title: 'Вид по умолчанию', hint: 'Home', run: () => view.resetCamera() },
 ]);
 
 restoreAutosave();
@@ -159,8 +160,14 @@ canvas.addEventListener('pointerup', (event) => {
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
 window.addEventListener('keydown', (event) => {
-  if (!(event.ctrlKey || event.metaKey)) return;
+  if (event.target instanceof HTMLInputElement) return;
   const key = event.key.toLowerCase();
+  if (!(event.ctrlKey || event.metaKey)) {
+    const tool = Object.values(TOOLS).find((item) => event.code === `Key${item.key}`);
+    if (tool) selectTool(tool.id);
+    else if (key === 'home') view.resetCamera();
+    return;
+  }
   if (key === 's') {
     event.preventDefault();
     saveProject();

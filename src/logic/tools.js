@@ -1,8 +1,8 @@
 export const TOOLS = {
-  add: { id: 'add', title: 'Добавить' },
-  remove: { id: 'remove', title: 'Удалить' },
-  paint: { id: 'paint', title: 'Покрасить' },
-  pipette: { id: 'pipette', title: 'Пипетка' },
+  add: { id: 'add', title: 'Добавить', key: 'B' },
+  remove: { id: 'remove', title: 'Удалить', key: 'E' },
+  paint: { id: 'paint', title: 'Покрасить', key: 'G' },
+  pipette: { id: 'pipette', title: 'Пипетка', key: 'I' },
 };
 
 export function computeChanges(toolId, pick, model, color) {
